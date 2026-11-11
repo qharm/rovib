@@ -94,7 +94,8 @@ def encode_harmonic_hamiltonian(frequencies, vmax):
     occupation_mask = (1 << qubits_per_mode) - 1
     for state in range(dimension):
         occupations = tuple(
-            (state >> (mode * qubits_per_mode)) & occupation_mask
+            (state >> ((term.nvib - 1 - mode) * qubits_per_mode))
+            & occupation_mask
             for mode in range(term.nvib)
         )
         if all(occupation <= vmax for occupation in occupations):
@@ -176,7 +177,7 @@ def print_encoded_harmonic_hamiltonian(molecule, vmax, nstates=5):
         range(vmax + 1), repeat=len(frequencies)
     ):
         state = sum(
-            occupation << (qubits_per_mode * mode)
+            occupation << (qubits_per_mode * (len(frequencies) - 1 - mode))
             for mode, occupation in enumerate(occupations)
         )
         energy = 0.0

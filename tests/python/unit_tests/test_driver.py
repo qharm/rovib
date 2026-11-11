@@ -65,10 +65,11 @@ class TestEncodedHarmonicHamiltonian(unittest.TestCase):
         encoded = encoded_harmonic_hamiltonian(water_molecule(), vmax=3)
 
         for occupations in itertools.product(range(4), repeat=3):
-            # Each mode uses two qubits.  Bit 0 is the least-significant
-            # qubit within a mode, while Pauli strings are printed high to
-            # low, matching the convention used by the encoder.
-            state = sum(occupation << (2 * mode)
+            # Each mode uses two qubits.  Mode 1 occupies the highest
+            # qubits, while bit 0 is the least-significant qubit within a
+            # mode and Pauli strings are printed high to low.
+            state = sum(
+                occupation << (2 * (len(occupations) - 1 - mode))
                         for mode, occupation in enumerate(occupations))
             encoded_energy = 0.0
             for pauli, coefficient in encoded.items():
