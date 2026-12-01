@@ -16,7 +16,9 @@
 
 from .anharmonic_potential import AnharmonicPotential
 from .coriolis import coriolis_couplings
+from .diagonalize import subspace_diagonalize
 from .driver import (
+    compute_spectra,
     dominant_basis_function,
     hartree_to_wavenumber,
     rovibrational_energies,
@@ -62,6 +64,7 @@ __all__ = [
     "VibrationalCoriolisHamiltonian",
     "anharmonic_force_constants",
     "build_hamiltonian_matrix",
+    "compute_spectra",
     "coriolis_couplings",
     "dominant_basis_function",
     "harmonic_analysis",
@@ -71,5 +74,6 @@ __all__ = [
     "is_water",
     "rotational_constants",
     "rovibrational_energies",
+    "subspace_diagonalize",
     "water_molecule",
 ]

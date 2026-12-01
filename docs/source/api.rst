@@ -114,6 +114,9 @@ Driver
 .. automodule:: rovib.driver
    :members:
 
+.. automodule:: rovib.diagonalize
+   :members:
+
 **********
 Parameters
 **********

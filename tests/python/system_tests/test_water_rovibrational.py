@@ -29,7 +29,7 @@ import numpy as np
 
 from rovib import (
     RovibrationalAnsatz,
-    dominant_basis_function,
+    compute_spectra,
     hartree_to_wavenumber,
     rovibrational_energies,
     water_molecule,
@@ -78,14 +78,17 @@ TOL = 0.06
 def _levels(J):
     """Returns the (DeltaE in cm^-1, Pex) pairs of the levels in WINDOWS."""
     water = water_molecule()
-    ground_state = rovibrational_energies(water, VMAX, 0)[0][0]
+    ground_state, _ = rovibrational_energies(water, VMAX, 0, nstates=1)
     energies, eigenvectors = rovibrational_energies(water, VMAX, J)
     ansatz = RovibrationalAnsatz(water.nvib, VMAX, J)
+    spectra, labels = compute_spectra(
+        energies, eigenvectors, ansatz, np.array(ground_state)[0]
+    )
     lower, upper = WINDOWS[J]
     levels = []
-    for i, energy in enumerate(hartree_to_wavenumber(energies - ground_state)):
+    for energy, bf in zip(np.array(spectra), labels):
+        energy = float(hartree_to_wavenumber(energy.median()))
         if lower <= energy <= upper:
-            bf = dominant_basis_function(eigenvectors[:, i], ansatz)
             levels.append((energy, (-1) ** (bf.v[2] + bf.K)))
     return levels
 
@@ -105,4 +108,5 @@ class TestWaterRovibrational(unittest.TestCase):
         # derivatives slightly asymmetric. Unless that is accounted for, the
         # driver raises at the largest J in the paper, J = 6.
         energies, _ = rovibrational_energies(water_molecule(), VMAX, 6)
-        self.assertTrue(np.all(np.isfinite(energies)))
+        for energy in np.array(energies):
+            self.assertTrue(np.isfinite(energy.median()))
