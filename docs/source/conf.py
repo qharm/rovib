@@ -38,6 +38,16 @@ version = "0.0.1"
 # The full version, including alpha/beta/rc tags
 release = version
 
+# sigma, TensorWrapper, and ParallelZone are compiled extensions which the
+# documentation build does not install, so autodoc mocks them.
+autodoc_mock_imports = ["parallelzone", "sigma", "tensorwrapper"]
+
+# The mocked classes have no documentation to link to.
+nitpick_ignore = [
+    ("py:class", "sigma.IDouble"),
+    ("py:class", "tensorwrapper.Tensor"),
+]
+
 ##############################################################################
 #           Shouldn't need to change anything below this point               #
 ##############################################################################

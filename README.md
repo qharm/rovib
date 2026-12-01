@@ -24,8 +24,11 @@ A proof-of-concept library that solves the rovibrational problem
 
 ## Installation
 
-rovib requires Python 3.12 or newer and NumPy. To install it from a clone of
-the repository:
+rovib requires Python 3.12 or newer. Its dependencies, NumPy,
+[Sigma](https://github.com/QCUncertainty/sigma), and
+[TensorWrapper](https://github.com/NWChemEx/TensorWrapper), are installed
+automatically, but TensorWrapper requires an MPI installation (e.g., OpenMPI)
+on the system. To install rovib from a clone of the repository:
 
 ```sh
 git clone https://github.com/qharm/rovib.git
@@ -43,14 +46,21 @@ pip install -e .
 ## Usage
 
 The driver, `rovibrational_energies`, takes a molecule, the maximum
-vibrational quantum number of each mode (`vmax`), and the total angular
-momentum quantum number (`J`). It returns the energies in hartree and the
-corresponding eigenvectors. The following computes the J = 0 levels of water:
+vibrational quantum number of each mode (`vmax`), the total angular momentum
+quantum number (`J`), and optionally the number of states to compute
+(`nstates`). It returns the energies in hartree, as a TensorWrapper tensor
+whose elements are Sigma intervals (`sigma.IDouble`) so that uncertainty can
+be propagated through later calculations, and the corresponding eigenvectors
+as a NumPy array. `compute_spectra` subtracts the ground state energy from the
+energies and labels each state by its dominant basis function. The following
+computes the J = 0 levels of water:
 
 ```python
+import numpy as np
+
 from rovib import (
     RovibrationalAnsatz,
-    dominant_basis_function,
+    compute_spectra,
     hartree_to_wavenumber,
     rovibrational_energies,
     water_molecule,
@@ -58,16 +68,16 @@ from rovib import (
 
 water = water_molecule()
 vmax, J = 3, 0
-energies, eigenvectors = rovibrational_energies(water, vmax, J)
+energies, eigenvectors = rovibrational_energies(water, vmax, J, nstates=5)
 
 # The eigenvectors are expressed in this basis
 ansatz = RovibrationalAnsatz(water.nvib, vmax, J)
+spectra, labels = compute_spectra(energies, eigenvectors, ansatz)
 
-wavenumbers = hartree_to_wavenumber(energies)
-print(f"Zero-point energy: {wavenumbers[0]:.1f} cm^-1")
-for i in range(1, 5):
-    bf = dominant_basis_function(eigenvectors[:, i], ansatz)
-    print(bf.v, f"{wavenumbers[i] - wavenumbers[0]:.1f} cm^-1")
+zero_point = hartree_to_wavenumber(np.array(energies)[0].median())
+print(f"Zero-point energy: {zero_point:.1f} cm^-1")
+for energy, bf in list(zip(np.array(spectra), labels))[1:]:
+    print(bf.v, f"{hartree_to_wavenumber(energy.median()):.1f} cm^-1")
 ```
 
 which prints:
