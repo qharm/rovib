@@ -24,14 +24,11 @@ A proof-of-concept library that solves the rovibrational problem
 
 ## Installation
 
-rovib requires Python 3.12 or newer, NumPy, and the Python modules of
-[Sigma](https://github.com/QCUncertainty/sigma) and
-[TensorWrapper](https://github.com/NWChemEx/TensorWrapper). The latter two are
-not yet available as packages with uncertainty support, so they must be built
-from source: build TensorWrapper with `-DENABLE_SIGMA=ON` and
-`-DBUILD_PYBIND11_BINDINGS=ON` (which also builds Sigma's Python module), then
-add the directories containing the `tensorwrapper` and `sigma` modules to
-`PYTHONPATH`. To install rovib itself from a clone of the repository:
+rovib requires Python 3.12 or newer. Its dependencies, NumPy,
+[Sigma](https://github.com/QCUncertainty/sigma), and
+[TensorWrapper](https://github.com/NWChemEx/TensorWrapper), are installed
+automatically, but TensorWrapper requires an MPI installation (e.g., OpenMPI)
+on the system. To install rovib from a clone of the repository:
 
 ```sh
 git clone https://github.com/qharm/rovib.git

@@ -24,7 +24,14 @@ readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "QHARM Team" }]
 requires-python = ">=3.12"
-dependencies = ["numpy"]
+dependencies = [
+    "numpy",
+    # The eigenvalues are TensorWrapper tensors of Sigma intervals. Releases of
+    # nwchemex-tensorwrapper before 0.0.122 were built without Sigma support.
+    "nwchemex-tensorwrapper>=0.0.122",
+    "qcuncertainty-sigma>=1.0.0",
+    "nwchemex-parallelzone>=0.1.43",
+]
 
 [tool.setuptools.packages.find]
 where = ["python"]
